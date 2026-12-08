@@ -3,11 +3,14 @@
 <head>
   <meta charset="UTF-8">
   <meta http-equiv="X-UA-Compatible" content="IE=edge">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>Tri-Games</title>
   <style type="text/css">
+    /* Basit CSS: eski Chrome sürümleri için flexbox/grid gibi yeni özellikler kullanılmıyor. */
     body { margin: 0; padding: 12px; background: #121212; color: #e0e0e0; font: 13px Tahoma, Arial, sans-serif; }
     header { overflow: hidden; border-bottom: 2px solid #e53935; padding: 0 0 10px; margin-bottom: 14px; }
     h1 { float: left; margin: 0; color: #e53935; font-size: 22px; }
+    .tagline { clear: both; padding-top: 6px; color: #bbb; font-size: 13px; }
     .header-right { float: right; }
     .version-tag { display: inline-block; margin-left: 6px; padding: 4px 7px; border: 1px solid #e53935; background: #222; color: #e53935; font-weight: bold; }
     button { padding: 5px 9px; border: 1px solid #555; background: #292929; color: #eee; cursor: pointer; font: 12px Tahoma, Arial, sans-serif; }
@@ -23,7 +26,7 @@
     .page-btn { margin: 2px; }
     .page-btn.active { border-color: #e53935; background: #e53935; color: #fff; font-weight: bold; }
     .overlay { display: none; position: fixed; z-index: 1000; top: 0; right: 0; bottom: 0; left: 0; overflow: auto; padding: 18px; background: #111; background: rgba(0,0,0,0.9); text-align: center; }
-    .settings-box, .player-box { display: inline-block; width: 420px; max-width: 95%; margin-top: 35px; padding: 14px; border: 2px solid #e53935; background: #181818; text-align: left; }
+    .settings-box { display: inline-block; width: 420px; max-width: 95%; margin-top: 35px; padding: 14px; border: 2px solid #e53935; background: #181818; text-align: left; }
     .settings-box h2 { margin: 0 0 14px; color: #e53935; }
     .settings-row { margin: 0 0 18px; }
     .settings-row h3 { margin: 0 0 8px; color: #fff; }
@@ -32,9 +35,9 @@
     .close-btn { float: right; margin-bottom: 10px; border: 0; background: #d32f2f; color: #fff; font-weight: bold; }
     .settings-box:after { display: block; clear: both; content: " "; }
 
-    /* Oyun oynatıcı alanı pencerenin tamamını kullanır. */
+    /* Oyun alanını görüntüye sığdır. */
     #player-modal { overflow: hidden; padding: 0; text-align: left; }
-    .player-box { display: block; position: absolute; top: 0; right: 0; bottom: 0; left: 0; width: auto; height: auto; max-width: none; margin: 0; padding: 0; border: 0; background: #000; text-align: left; }
+    .player-box { display: block; position: absolute; top: 0; right: 0; bottom: 0; left: 0; width: auto; height: auto; margin: 0; padding: 0; border: 0; background: #000; text-align: left; }
     .player-box .close-btn { position: absolute; z-index: 2; top: 8px; right: 10px; float: none; margin: 0; }
     #swf-container { position: absolute; top: 0; right: 0; bottom: 0; left: 0; width: 100%; height: 100%; background: #000; text-align: left; }
     #swf-container object, #swf-container embed { display: block; width: 100%; height: 100%; }
@@ -54,6 +57,7 @@
         <button type="button" onclick="openSettings()">Ayarlar</button>
         <span class="version-tag">Versiyon: v1.0</span>
       </div>
+      <div class="tagline">En iyi SWF oyunlar</div>
     </header>
     <div class="controls">
       <input type="text" id="search-input" placeholder="SWF oyun ara..." onkeyup="onSearch()">
@@ -78,6 +82,9 @@
       <div class="settings-row">
         <h3>Yapımcılar</h3>
         <p><a class="creator-link" href="https://github.com/blatzz92" target="_blank">blatzz92</a></p>
+      </div>
+      <div class="settings-row">
+        <p>oyunların hepsi alıntıdır bir yerden alınmıştır</p>
       </div>
     </div>
   </div>
@@ -114,6 +121,7 @@
 
     function updateToggle(buttonId, label, enabled) {
       var button = document.getElementById(buttonId);
+      if (!button) { return; }
       button.className = enabled ? "toggle active" : "toggle";
       button.innerHTML = label + (enabled ? ": ACIK" : ": KAPALI");
     }
@@ -143,14 +151,11 @@
       fix1Active = getSavedSetting("fix1_status");
       updateToggle("ruffle-toggle-btn", "Ruffle", ruffleActive);
       updateToggle("fix1-toggle-btn", "fix1", fix1Active);
+
+      /* Ruffle yalnızca kullanıcı açtıysa yüklenir; kapalıyken ek indirme/işlem yok. */
       if (ruffleActive) {
-        // Force Ruffle to scale the movie to the available player area rather than keeping its authored dimensions.
         window.RufflePlayer = window.RufflePlayer || {};
-        window.RufflePlayer.config = {
-          scale: "exactFit",
-          forceScale: true,
-          letterbox: "off"
-        };
+        window.RufflePlayer.config = { scale: "exactFit", forceScale: true, letterbox: "off" };
         var script = document.createElement("script");
         script.type = "text/javascript";
         script.src = "https://unpkg.com/@ruffle-rs/ruffle";
@@ -177,14 +182,14 @@
               var encodedName = encodeURIComponent(file.name);
               gamesData.push({
                 name: cleanName,
-                file: "https://raw.githubusercontent.com/" + githubUser + "/" + githubRepo + "/" +
-                  encodeURIComponent(githubBranch) + "/games/" + encodedName,
-                download: "https://github.com/" + githubUser + "/" + githubRepo + "/raw/refs/heads/" +
-                  encodeURIComponent(githubBranch) + "/games/" + encodedName + "?download=1"
+                file: "https://raw.githubusercontent.com/" + githubUser + "/" + githubRepo + "/" + encodeURIComponent(githubBranch) + "/games/" + encodedName,
+                download: "https://github.com/" + githubUser + "/" + githubRepo + "/raw/refs/heads/" + encodeURIComponent(githubBranch) + "/games/" + encodedName + "?download=1"
               });
             }
             renderGrid();
-          } catch (e) { showLoadError("Games klasörü okunamadı."); }
+          } catch (e) {
+            showLoadError("Games klasörü okunamadı.");
+          }
         } else {
           showLoadError("Games klasörü bulunamadı veya GitHub API'ye ulaşılamadı. SWF dosyalarını games/ klasörüne ekleyin.");
         }
@@ -263,7 +268,7 @@
       var container = document.getElementById("swf-container");
       var objectHtml;
       if (ruffleActive) {
-        objectHtml = '<object data="' + game.file + '" type="application/x-shockwave-flash" width="100%" height="100%"><embed src="' + game.file + '" type="application/x-shockwave-flash" width="100%" height="100%" scale="exactfit"></embed></object>';
+        objectHtml = '<object data="' + game.file + '" type="application/x-shockwave-flash" width="100%" height="100%"><embed src="' + game.file + '" type="application/x-shockwave-flash" width="100%" height="100%"></embed></object>';
       } else {
         objectHtml = '<object type="application/x-shockwave-flash" width="100%" height="100%"><param name="movie" value="' + game.file + '"><param name="scale" value="exactfit"><param name="allowFullScreen" value="true"><embed src="' + game.file + '" type="application/x-shockwave-flash" width="100%" height="100%" scale="exactfit" allowfullscreen="true"></embed></object>';
       }
