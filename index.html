@@ -8,24 +8,24 @@
   <style type="text/css">
     * { box-sizing: border-box; }
     body { margin: 0; padding: 15px; background: #121212; color: #e0e0e0; font: 13px Tahoma, Arial, sans-serif; }
-    header { overflow: hidden; border-bottom: 2px solid #ff9900; padding-bottom: 10px; margin-bottom: 15px; }
-    h1 { float: left; margin: 0; color: #ff9900; font-size: 22px; }
+    header { overflow: hidden; border-bottom: 2px solid #e53935; padding-bottom: 10px; margin-bottom: 15px; }
+    h1 { float: left; margin: 0; color: #e53935; font-size: 22px; }
     .header-right { float: right; }
-    .version-tag { display: inline-block; margin-left: 8px; padding: 3px 8px; border: 1px solid #ff9900; border-radius: 4px; background: #222; color: #ff9900; font-size: 12px; font-weight: bold; }
+    .version-tag { display: inline-block; margin-left: 8px; padding: 3px 8px; border: 1px solid #e53935; border-radius: 4px; background: #222; color: #e53935; font-size: 12px; font-weight: bold; }
     .ruffle-toggle, .page-btn { padding: 5px 10px; border: 1px solid #444; border-radius: 4px; background: #2a2a2a; color: #ccc; cursor: pointer; font-size: 12px; }
     .ruffle-toggle.active { border-color: #28a745; background: #28a745; color: #fff; }
     .controls { margin-bottom: 15px; }
     input[type="text"] { width: 220px; max-width: 100%; padding: 6px 10px; border: 1px solid #444; border-radius: 3px; background: #222; color: #fff; font-size: 13px; }
     .game-grid { min-height: 280px; margin: 0 -5px 15px; }
     .game-card { display: inline-block; vertical-align: top; width: 180px; margin: 5px; padding: 10px; border: 1px solid #333; border-radius: 4px; background: #222; text-align: center; cursor: pointer; }
-    .game-card:hover { border-color: #ff9900; background: #2a2a2a; }
+    .game-card:hover { border-color: #e53935; background: #2a2a2a; }
     .game-title { color: #fff; font-weight: bold; word-wrap: break-word; }
     .pagination { text-align: center; margin-top: 10px; }
     .page-btn { margin: 0 2px; color: #fff; }
-    .page-btn.active { border-color: #ff9900; background: #ff9900; color: #000; font-weight: bold; }
+    .page-btn.active { border-color: #e53935; background: #e53935; color: #fff; font-weight: bold; }
     #player-modal { display: none; position: fixed; z-index: 1000; top: 0; right: 0; bottom: 0; left: 0; overflow: auto; padding: 20px; background: #111; background: rgba(0,0,0,0.88); text-align: center; }
-    .player-box { display: inline-block; max-width: 100%; padding: 10px; border: 2px solid #ff9900; background: #000; text-align: right; }
-    .close-btn { margin-bottom: 5px; padding: 5px 12px; border: 0; background: #d9534f; color: #fff; cursor: pointer; font-weight: bold; }
+    .player-box { display: inline-block; max-width: 100%; padding: 10px; border: 2px solid #e53935; background: #000; text-align: right; }
+    .close-btn { margin-bottom: 5px; padding: 5px 12px; border: 0; background: #d32f2f; color: #fff; cursor: pointer; font-weight: bold; }
     #swf-container { width: 800px; max-width: 100%; height: 600px; background: #111; text-align: left; }
     #swf-container object, #swf-container embed { width: 100%; height: 100%; }
     @media screen and (max-width: 600px) {
@@ -86,17 +86,6 @@
       location.reload();
     }
 
-    function encodePath(path) {
-      var parts = path.split("/");
-      var result = "";
-      var i;
-      for (i = 0; i < parts.length; i++) {
-        if (i > 0) { result += "/"; }
-        result += encodeURIComponent(parts[i]);
-      }
-      return result;
-    }
-
     function initLauncher() {
       if (getRuffleStatus()) {
         ruffleActive = true;
@@ -111,8 +100,6 @@
       loadGamesFolder();
     }
 
-    // Sadece index.html yanındaki /games klasörünü listeler.
-    // SWF dosyalarının kendisi raw.githubusercontent.com adresinden açılır.
     function loadGamesFolder() {
       var apiUrl = "https://api.github.com/repos/" + githubUser + "/" + githubRepo +
         "/contents/games?ref=" + encodeURIComponent(githubBranch);
@@ -170,7 +157,6 @@
       var endIndex = startIndex + itemsPerPage;
       var i;
       grid.innerHTML = "";
-
       if (filtered.length === 0) {
         grid.innerHTML = "<p style='padding:20px;color:#888'>Games klasöründe SWF oyun bulunamadı.</p>";
       } else {
