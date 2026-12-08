@@ -3,46 +3,44 @@
 <head>
   <meta charset="UTF-8">
   <meta http-equiv="X-UA-Compatible" content="IE=edge">
-  <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>Tri-Games</title>
   <style type="text/css">
-    * { box-sizing: border-box; }
-    body { margin: 0; padding: 15px; background: #121212; color: #e0e0e0; font: 13px Tahoma, Arial, sans-serif; }
-    header { overflow: hidden; border-bottom: 2px solid #e53935; padding-bottom: 10px; margin-bottom: 15px; }
+    body { margin: 0; padding: 12px; background: #121212; color: #e0e0e0; font: 13px Tahoma, Arial, sans-serif; }
+    header { overflow: hidden; border-bottom: 2px solid #e53935; padding: 0 0 10px; margin-bottom: 14px; }
     h1 { float: left; margin: 0; color: #e53935; font-size: 22px; }
     .header-right { float: right; }
-    .version-tag { display: inline-block; margin-left: 8px; padding: 3px 8px; border: 1px solid #e53935; border-radius: 4px; background: #222; color: #e53935; font-size: 12px; font-weight: bold; }
-    .settings-btn, .ruffle-toggle, .page-btn { padding: 5px 10px; border: 1px solid #444; border-radius: 4px; background: #2a2a2a; color: #ccc; cursor: pointer; font-size: 12px; }
-    .settings-btn:hover { border-color: #e53935; color: #fff; }
+    .version-tag { display: inline-block; margin-left: 6px; padding: 4px 7px; border: 1px solid #e53935; background: #222; color: #e53935; font-weight: bold; }
+    button { padding: 5px 9px; border: 1px solid #555; background: #292929; color: #eee; cursor: pointer; font: 12px Tahoma, Arial, sans-serif; }
+    button:hover { border-color: #e53935; }
     .ruffle-toggle.active { border-color: #28a745; background: #28a745; color: #fff; }
-    .controls { margin-bottom: 15px; }
-    input[type="text"] { width: 220px; max-width: 100%; padding: 6px 10px; border: 1px solid #444; border-radius: 3px; background: #222; color: #fff; font-size: 13px; }
-    .game-grid { min-height: 280px; margin: 0 -5px 15px; }
-    .game-card { display: inline-block; vertical-align: top; width: 180px; margin: 5px; padding: 10px; border: 1px solid #333; border-radius: 4px; background: #222; text-align: center; cursor: pointer; }
+    .controls { margin-bottom: 12px; }
+    input { width: 220px; max-width: 95%; padding: 6px; border: 1px solid #555; background: #222; color: #fff; font: 13px Tahoma, Arial, sans-serif; }
+    .game-grid { min-height: 250px; margin: 0 -4px 12px; }
+    .game-card { display: inline-block; vertical-align: top; width: 170px; margin: 4px; padding: 10px; border: 1px solid #333; background: #222; text-align: center; cursor: pointer; }
     .game-card:hover { border-color: #e53935; background: #2a2a2a; }
     .game-title { color: #fff; font-weight: bold; word-wrap: break-word; }
-    .pagination { text-align: center; margin-top: 10px; }
-    .page-btn { margin: 0 2px; color: #fff; }
+    .pagination { margin-top: 10px; text-align: center; }
+    .page-btn { margin: 2px; }
     .page-btn.active { border-color: #e53935; background: #e53935; color: #fff; font-weight: bold; }
-    #settings-modal, #player-modal { display: none; position: fixed; z-index: 1000; top: 0; right: 0; bottom: 0; left: 0; overflow: auto; padding: 20px; background: #111; background: rgba(0,0,0,0.88); text-align: center; }
-    .settings-box, .player-box { display: inline-block; width: 420px; max-width: 100%; margin-top: 8vh; padding: 16px; border: 2px solid #e53935; border-radius: 4px; background: #181818; text-align: left; }
-    .settings-box h2 { margin: 0 0 14px; color: #e53935; font-size: 20px; }
-    .settings-row { margin-bottom: 20px; }
-    .settings-row h3 { margin: 0 0 8px; color: #fff; font-size: 15px; }
+    .overlay { display: none; position: fixed; z-index: 1000; top: 0; right: 0; bottom: 0; left: 0; overflow: auto; padding: 18px; background: #111; background: rgba(0,0,0,0.9); text-align: center; }
+    .settings-box, .player-box { display: inline-block; width: 420px; max-width: 95%; margin-top: 35px; padding: 14px; border: 2px solid #e53935; background: #181818; text-align: left; }
+    .settings-box h2 { margin: 0 0 14px; color: #e53935; }
+    .settings-row { margin: 0 0 18px; }
+    .settings-row h3 { margin: 0 0 8px; color: #fff; }
     .settings-row p { margin: 0; color: #bbb; }
     .creator-link { color: #ef5350; }
-    .close-btn { float: right; margin-bottom: 10px; padding: 5px 12px; border: 0; border-radius: 3px; background: #d32f2f; color: #fff; cursor: pointer; font-weight: bold; }
-    .settings-box:after, .player-box:after { display: block; clear: both; content: ""; }
+    .close-btn { float: right; margin-bottom: 10px; border: 0; background: #d32f2f; color: #fff; font-weight: bold; }
+    .settings-box:after, .player-box:after { display: block; clear: both; content: " "; }
     #player-modal { text-align: center; }
-    .player-box { width: 820px; padding: 10px; border-radius: 0; background: #000; text-align: right; }
+    .player-box { width: 820px; max-width: 95%; margin-top: 10px; padding: 10px; background: #000; text-align: right; }
     #swf-container { width: 800px; max-width: 100%; height: 600px; background: #111; text-align: left; }
     #swf-container object, #swf-container embed { width: 100%; height: 100%; }
     @media screen and (max-width: 600px) {
-      body { padding: 10px; }
+      body { padding: 8px; }
       h1 { float: none; margin-bottom: 8px; }
       .header-right { float: none; }
-      .game-card { width: 45%; }
-      #swf-container { height: 70vh; }
+      .game-card { width: 42%; }
+      #swf-container { height: 70%; }
     }
   </style>
 </head>
@@ -51,20 +49,18 @@
     <header>
       <h1>Tri-Games</h1>
       <div class="header-right">
-        <button class="settings-btn" type="button" onclick="openSettings()">Ayarlar</button>
+        <button type="button" onclick="openSettings()">Ayarlar</button>
         <span class="version-tag">Versiyon: v1.0</span>
       </div>
     </header>
-
     <div class="controls">
       <input type="text" id="search-input" placeholder="SWF oyun ara..." onkeyup="onSearch()">
     </div>
-
     <div class="game-grid" id="game-grid">Games klasörü yükleniyor...</div>
     <div class="pagination" id="pagination"></div>
   </div>
 
-  <div id="settings-modal">
+  <div id="settings-modal" class="overlay">
     <div class="settings-box">
       <button class="close-btn" type="button" onclick="closeSettings()">Kapat</button>
       <h2>Ayarlar</h2>
@@ -74,12 +70,12 @@
       </div>
       <div class="settings-row">
         <h3>Yapımcılar</h3>
-        <p><a class="creator-link" href="https://github.com/blatzz92" target="_blank" rel="noopener">blatzz92</a></p>
+        <p><a class="creator-link" href="https://github.com/blatzz92" target="_blank">blatzz92</a></p>
       </div>
     </div>
   </div>
 
-  <div id="player-modal">
+  <div id="player-modal" class="overlay">
     <div class="player-box">
       <button class="close-btn" type="button" onclick="closeGame()">X KAPAT</button>
       <div id="swf-container"></div>
@@ -92,12 +88,12 @@
     var githubBranch = "main";
     var gamesData = [];
     var currentPage = 1;
-    var itemsPerPage = 15;
+    var itemsPerPage = 10;
     var searchQuery = "";
     var ruffleActive = false;
 
     function getRuffleStatus() {
-      try { return window.localStorage.getItem("ruffle_status") === "true"; }
+      try { return window.localStorage.getItem("ruffle_status") == "true"; }
       catch (e) { return false; }
     }
 
@@ -132,21 +128,20 @@
       loadGamesFolder();
     }
 
-    // Games klasöründeki SWF dosyalarını listeler; oyun dosyaları raw URL üzerinden açılır.
+    // GitHub API yalnızca dosya listesini verir; SWF içerikleri raw URL'den yüklenir.
     function loadGamesFolder() {
-      var apiUrl = "https://api.github.com/repos/" + githubUser + "/" + githubRepo +
-        "/contents/games?ref=" + encodeURIComponent(githubBranch);
+      var apiUrl = "https://api.github.com/repos/" + githubUser + "/" + githubRepo + "/contents/games?ref=" + encodeURIComponent(githubBranch);
       var xhr = new XMLHttpRequest();
       xhr.open("GET", apiUrl, true);
       xhr.onreadystatechange = function() {
-        if (xhr.readyState !== 4) { return; }
-        if (xhr.status === 200) {
+        if (xhr.readyState != 4) { return; }
+        if (xhr.status == 200) {
           try {
             var files = JSON.parse(xhr.responseText);
             var i;
             for (i = 0; i < files.length; i++) {
               var file = files[i];
-              if (file.type !== "file" || !/\.swf$/i.test(file.name)) { continue; }
+              if (file.type != "file" || !/\.swf$/i.test(file.name)) { continue; }
               var cleanName = file.name.replace(/\.swf$/i, "").replace(/_/g, " ");
               cleanName = cleanName.charAt(0).toUpperCase() + cleanName.substring(1);
               gamesData.push({
@@ -156,11 +151,9 @@
               });
             }
             renderGrid();
-          } catch (e) {
-            showLoadError("Games klasörü okunamadı.");
-          }
+          } catch (e) { showLoadError("Games klasörü okunamadı."); }
         } else {
-          showLoadError("Games klasörü bulunamadı veya GitHub API'ye ulaşılamadı. SWF dosyalarını index.html yanındaki games/ klasörüne ekleyin.");
+          showLoadError("Games klasörü bulunamadı veya GitHub API'ye ulaşılamadı. SWF dosyalarını games/ klasörüne ekleyin.");
         }
       };
       xhr.send(null);
@@ -176,7 +169,7 @@
       var query = searchQuery.toLowerCase();
       var i;
       for (i = 0; i < gamesData.length; i++) {
-        if (gamesData[i].name.toLowerCase().indexOf(query) !== -1) { filtered.push(gamesData[i]); }
+        if (gamesData[i].name.toLowerCase().indexOf(query) != -1) { filtered.push(gamesData[i]); }
       }
       return filtered;
     }
@@ -188,7 +181,7 @@
       var endIndex = startIndex + itemsPerPage;
       var i;
       grid.innerHTML = "";
-      if (filtered.length === 0) {
+      if (filtered.length == 0) {
         grid.innerHTML = "<p style='padding:20px;color:#888'>Games klasöründe SWF oyun bulunamadı.</p>";
       } else {
         for (i = startIndex; i < endIndex && i < filtered.length; i++) {
@@ -214,7 +207,7 @@
       container.innerHTML = "";
       for (i = 1; i <= totalPages; i++) {
         var button = document.createElement("button");
-        button.className = "page-btn" + (i === currentPage ? " active" : "");
+        button.className = "page-btn" + (i == currentPage ? " active" : "");
         button.appendChild(document.createTextNode(i));
         button.onclick = (function(pageNumber) {
           return function() { currentPage = pageNumber; renderGrid(); };
