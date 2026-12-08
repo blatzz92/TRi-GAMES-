@@ -12,7 +12,7 @@
     .version-tag { display: inline-block; margin-left: 6px; padding: 4px 7px; border: 1px solid #e53935; background: #222; color: #e53935; font-weight: bold; }
     button { padding: 5px 9px; border: 1px solid #555; background: #292929; color: #eee; cursor: pointer; font: 12px Tahoma, Arial, sans-serif; }
     button:hover { border-color: #e53935; }
-    .ruffle-toggle.active { border-color: #28a745; background: #28a745; color: #fff; }
+    .toggle.active { border-color: #28a745; background: #28a745; color: #fff; }
     .controls { margin-bottom: 12px; }
     input { width: 220px; max-width: 95%; padding: 6px; border: 1px solid #555; background: #222; color: #fff; font: 13px Tahoma, Arial, sans-serif; }
     .game-grid { min-height: 250px; margin: 0 -4px 12px; }
@@ -66,7 +66,12 @@
       <h2>Ayarlar</h2>
       <div class="settings-row">
         <h3>Ruffle Flash oynatıcı</h3>
-        <button id="ruffle-toggle-btn" class="ruffle-toggle" type="button" onclick="toggleRuffle()">Ruffle: KAPALI</button>
+        <button id="ruffle-toggle-btn" class="toggle" type="button" onclick="toggleRuffle()">Ruffle: KAPALI</button>
+      </div>
+      <div class="settings-row">
+        <h3>fix1</h3>
+        <button id="fix1-toggle-btn" class="toggle" type="button" onclick="toggleFix1()">fix1: KAPALI</button>
+        <p>Aktif: SWF dosyasını indir. Kapalı: Oyunu sayfa içinde aç.</p>
       </div>
       <div class="settings-row">
         <h3>Yapımcılar</h3>
@@ -91,10 +96,24 @@
     var itemsPerPage = 10;
     var searchQuery = "";
     var ruffleActive = false;
+    var fix1Active = false;
 
-    function getRuffleStatus() {
-      try { return window.localStorage.getItem("ruffle_status") == "true"; }
+    function getSavedSetting(key) {
+      try { return window.localStorage.getItem(key) == "true"; }
       catch (e) { return false; }
+    }
+
+    function saveSetting(key, enabled) {
+      try {
+        if (enabled) { window.localStorage.setItem(key, "true"); }
+        else { window.localStorage.removeItem(key); }
+      } catch (e) { }
+    }
+
+    function updateToggle(buttonId, label, enabled) {
+      var button = document.getElementById(buttonId);
+      button.className = enabled ? "toggle active" : "toggle";
+      button.innerHTML = label + (enabled ? ": ACIK" : ": KAPALI");
     }
 
     function openSettings() {
@@ -107,19 +126,22 @@
 
     function toggleRuffle() {
       ruffleActive = !ruffleActive;
-      try {
-        if (ruffleActive) { window.localStorage.setItem("ruffle_status", "true"); }
-        else { window.localStorage.removeItem("ruffle_status"); }
-      } catch (e) { }
+      saveSetting("ruffle_status", ruffleActive);
       location.reload();
     }
 
+    function toggleFix1() {
+      fix1Active = !fix1Active;
+      saveSetting("fix1_status", fix1Active);
+      updateToggle("fix1-toggle-btn", "fix1", fix1Active);
+    }
+
     function initLauncher() {
-      if (getRuffleStatus()) {
-        ruffleActive = true;
-        var button = document.getElementById("ruffle-toggle-btn");
-        button.className = "ruffle-toggle active";
-        button.innerHTML = "Ruffle: ACIK";
+      ruffleActive = getSavedSetting("ruffle_status");
+      fix1Active = getSavedSetting("fix1_status");
+      updateToggle("ruffle-toggle-btn", "Ruffle", ruffleActive);
+      updateToggle("fix1-toggle-btn", "fix1", fix1Active);
+      if (ruffleActive) {
         var script = document.createElement("script");
         script.type = "text/javascript";
         script.src = "https://unpkg.com/@ruffle-rs/ruffle";
@@ -128,7 +150,7 @@
       loadGamesFolder();
     }
 
-    // GitHub API yalnızca dosya listesini verir; SWF içerikleri raw URL'den yüklenir.
+    // GitHub API yalnızca dosya listesini verir; SWF içerikleri oyun sırasında raw URL'den yüklenir.
     function loadGamesFolder() {
       var apiUrl = "https://api.github.com/repos/" + githubUser + "/" + githubRepo + "/contents/games?ref=" + encodeURIComponent(githubBranch);
       var xhr = new XMLHttpRequest();
@@ -144,10 +166,13 @@
               if (file.type != "file" || !/\.swf$/i.test(file.name)) { continue; }
               var cleanName = file.name.replace(/\.swf$/i, "").replace(/_/g, " ");
               cleanName = cleanName.charAt(0).toUpperCase() + cleanName.substring(1);
+              var encodedName = encodeURIComponent(file.name);
               gamesData.push({
                 name: cleanName,
                 file: "https://raw.githubusercontent.com/" + githubUser + "/" + githubRepo + "/" +
-                  encodeURIComponent(githubBranch) + "/games/" + encodeURIComponent(file.name)
+                  encodeURIComponent(githubBranch) + "/games/" + encodedName,
+                download: "https://github.com/" + githubUser + "/" + githubRepo + "/raw/refs/heads/" +
+                  encodeURIComponent(githubBranch) + "/games/" + encodedName + "?download=1"
               });
             }
             renderGrid();
@@ -191,9 +216,9 @@
           title.className = "game-title";
           title.appendChild(document.createTextNode(filtered[i].name));
           card.appendChild(title);
-          card.onclick = (function(gameUrl) {
-            return function() { playGame(gameUrl); };
-          })(filtered[i].file);
+          card.onclick = (function(game) {
+            return function() { playGame(game); };
+          })(filtered[i]);
           grid.appendChild(card);
         }
       }
@@ -222,13 +247,18 @@
       renderGrid();
     }
 
-    function playGame(filePath) {
+    function playGame(game) {
+      if (fix1Active) {
+        // GitHub raw route with download=1 asks GitHub to serve the SWF as a download.
+        window.location.href = game.download;
+        return;
+      }
       var container = document.getElementById("swf-container");
       var objectHtml;
       if (ruffleActive) {
-        objectHtml = '<object data="' + filePath + '" type="application/x-shockwave-flash"><embed src="' + filePath + '" type="application/x-shockwave-flash"></embed></object>';
+        objectHtml = '<object data="' + game.file + '" type="application/x-shockwave-flash"><embed src="' + game.file + '" type="application/x-shockwave-flash"></embed></object>';
       } else {
-        objectHtml = '<object type="application/x-shockwave-flash"><param name="movie" value="' + filePath + '"><embed src="' + filePath + '" type="application/x-shockwave-flash"></embed></object>';
+        objectHtml = '<object type="application/x-shockwave-flash"><param name="movie" value="' + game.file + '"><embed src="' + game.file + '" type="application/x-shockwave-flash"></embed></object>';
       }
       container.innerHTML = objectHtml;
       document.getElementById("player-modal").style.display = "block";
