@@ -1,50 +1,51 @@
 <!DOCTYPE html>
 <html lang="tr">
 <head>
-  <meta charset="UTF-8">
+  <meta charset="utf-8">
   <meta http-equiv="X-UA-Compatible" content="IE=edge">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>Tri-Games</title>
   <style type="text/css">
-    /* Basit CSS: eski Chrome sürümleri için flexbox/grid gibi yeni özellikler kullanılmıyor. */
+    html, body { min-height: 100%; }
     body { margin: 0; padding: 12px; background: #121212; color: #e0e0e0; font: 13px Tahoma, Arial, sans-serif; }
     header { overflow: hidden; border-bottom: 2px solid #e53935; padding: 0 0 10px; margin-bottom: 14px; }
     h1 { float: left; margin: 0; color: #e53935; font-size: 22px; }
-    .tagline { clear: both; padding-top: 6px; color: #bbb; font-size: 13px; }
     .header-right { float: right; }
+    .tagline { clear: both; padding-top: 6px; color: #bbb; }
     .version-tag { display: inline-block; margin-left: 6px; padding: 4px 7px; border: 1px solid #e53935; background: #222; color: #e53935; font-weight: bold; }
-    button { padding: 5px 9px; border: 1px solid #555; background: #292929; color: #eee; cursor: pointer; font: 12px Tahoma, Arial, sans-serif; }
+    button { padding: 6px 10px; border: 1px solid #555; background: #292929; color: #eee; cursor: pointer; font: 12px Tahoma, Arial, sans-serif; }
     button:hover { border-color: #e53935; }
-    .toggle.active { border-color: #28a745; background: #28a745; color: #fff; }
+    button.active { border-color: #28a745; background: #28a745; color: #fff; }
     .controls { margin-bottom: 12px; }
-    input { width: 220px; max-width: 95%; padding: 6px; border: 1px solid #555; background: #222; color: #fff; font: 13px Tahoma, Arial, sans-serif; }
+    input { width: 240px; max-width: 95%; padding: 7px; border: 1px solid #555; background: #222; color: #fff; font: 13px Tahoma, Arial, sans-serif; }
+    .status { margin: 8px 0 12px; color: #aaa; }
+    .status.error { color: #ff7777; }
     .game-grid { min-height: 250px; margin: 0 -4px 12px; }
-    .game-card { display: inline-block; vertical-align: top; width: 170px; margin: 4px; padding: 10px; border: 1px solid #333; background: #222; text-align: center; cursor: pointer; }
+    .game-card { display: inline-block; vertical-align: top; width: 170px; min-height: 42px; margin: 4px; padding: 10px; border: 1px solid #333; background: #222; text-align: center; cursor: pointer; }
     .game-card:hover { border-color: #e53935; background: #2a2a2a; }
     .game-title { color: #fff; font-weight: bold; word-wrap: break-word; }
     .pagination { margin-top: 10px; text-align: center; }
     .page-btn { margin: 2px; }
     .page-btn.active { border-color: #e53935; background: #e53935; color: #fff; font-weight: bold; }
-    .overlay { display: none; position: fixed; z-index: 1000; top: 0; right: 0; bottom: 0; left: 0; overflow: auto; padding: 18px; background: #111; background: rgba(0,0,0,0.9); text-align: center; }
-    .settings-box { display: inline-block; width: 420px; max-width: 95%; margin-top: 35px; padding: 14px; border: 2px solid #e53935; background: #181818; text-align: left; }
+    .overlay { display: none; position: fixed; z-index: 1000; top: 0; right: 0; bottom: 0; left: 0; overflow: auto; padding: 18px; background: #000; background: rgba(0,0,0,.92); text-align: center; }
+    .settings-box { display: inline-block; width: 440px; max-width: 92%; margin-top: 35px; padding: 14px; border: 2px solid #e53935; background: #181818; text-align: left; }
     .settings-box h2 { margin: 0 0 14px; color: #e53935; }
     .settings-row { margin: 0 0 18px; }
     .settings-row h3 { margin: 0 0 8px; color: #fff; }
-    .settings-row p { margin: 0; color: #bbb; }
-    .creator-link { color: #ef5350; }
-    .close-btn { float: right; margin-bottom: 10px; border: 0; background: #d32f2f; color: #fff; font-weight: bold; }
-    .settings-box:after { display: block; clear: both; content: " "; }
-
-    /* Oyun alanını görüntüye sığdır. */
+    .settings-row p { margin: 6px 0 0; color: #bbb; line-height: 1.5; }
+    .close-btn { float: right; border: 0; background: #d32f2f; color: #fff; font-weight: bold; }
     #player-modal { overflow: hidden; padding: 0; text-align: left; }
-    .player-box { display: block; position: absolute; top: 0; right: 0; bottom: 0; left: 0; width: auto; height: auto; margin: 0; padding: 0; border: 0; background: #000; text-align: left; }
-    .player-box .close-btn { position: absolute; z-index: 2; top: 8px; right: 10px; float: none; margin: 0; }
-    #swf-container { position: absolute; top: 0; right: 0; bottom: 0; left: 0; width: 100%; height: 100%; background: #000; text-align: left; }
-    #swf-container object, #swf-container embed { display: block; width: 100%; height: 100%; }
+    .player-box { position: absolute; top: 0; right: 0; bottom: 0; left: 0; background: #000; }
+    .player-top { position: absolute; z-index: 5; top: 8px; right: 8px; }
+    .player-top button { margin-left: 5px; }
+    #swf-container { position: absolute; top: 0; right: 0; bottom: 0; left: 0; background: #000; }
+    #swf-container object, #swf-container embed, #swf-container ruffle-player { display: block; width: 100%; height: 100%; }
+    .player-message { padding: 70px 20px 20px; color: #ddd; text-align: center; line-height: 1.6; }
+    .player-message.error { color: #ff8a8a; }
     @media screen and (max-width: 600px) {
       body { padding: 8px; }
-      h1 { float: none; margin-bottom: 8px; }
-      .header-right { float: none; }
+      h1, .header-right { float: none; }
+      h1 { margin-bottom: 8px; }
       .game-card { width: 42%; }
     }
   </style>
@@ -55,14 +56,17 @@
       <h1>Tri-Games</h1>
       <div class="header-right">
         <button type="button" onclick="openSettings()">Ayarlar</button>
-        <span class="version-tag">Versiyon: Build120</span>
+        <span class="version-tag">Build 121</span>
       </div>
-      <div class="tagline">En iyi SWF oyunlar</div>
+      <div class="tagline">GitHub games klasöründeki SWF oyunları</div>
     </header>
+
     <div class="controls">
       <input type="text" id="search-input" placeholder="SWF oyun ara..." onkeyup="onSearch()">
+      <button type="button" onclick="loadGamesFolder()">Yenile</button>
     </div>
-    <div class="game-grid" id="game-grid">Games klasörü yükleniyor...</div>
+    <div id="status" class="status">Games klasörü yükleniyor...</div>
+    <div class="game-grid" id="game-grid"></div>
     <div class="pagination" id="pagination"></div>
   </div>
 
@@ -71,28 +75,30 @@
       <button class="close-btn" type="button" onclick="closeSettings()">Kapat</button>
       <h2>Ayarlar</h2>
       <div class="settings-row">
-        <h3>Ruffle Flash oynatıcı</h3>
-        <button id="ruffle-toggle-btn" class="toggle" type="button" onclick="toggleRuffle()">Ruffle: KAPALI</button>
+        <h3>Oynatma modu</h3>
+        <button id="auto-btn" type="button" onclick="setMode('auto')">Otomatik</button>
+        <button id="flash-btn" type="button" onclick="setMode('flash')">Eski Flash</button>
+        <button id="ruffle-btn" type="button" onclick="setMode('ruffle')">Ruffle</button>
+        <p>Chrome 49'da yalnızca bilgisayarda etkin bir Flash eklentisi varsa Eski Flash modu çalışabilir. Ruffle için WebAssembly gerekir.</p>
       </div>
       <div class="settings-row">
-        <h3>fix1</h3>
-        <button id="fix1-toggle-btn" class="toggle" type="button" onclick="toggleFix1()">fix1: KAPALI</button>
-        <p>Eğer oyunun siyah ekran kalıyorsa ve bilgisyarında eski chrome varsa bunu aktifleştir oyunu indirir</p>
+        <h3>İndirme modu</h3>
+        <button id="download-btn" type="button" onclick="toggleDownloadMode()">Kapalı</button>
+        <p>Açıksa karta basınca oyun çalıştırılmak yerine SWF dosyası indirilir.</p>
       </div>
       <div class="settings-row">
-        <h3>Yapımcılar</h3>
-        <p><a class="creator-link" href="https://github.com/blatzz92" target="_blank">blatzz92  ,</a></p>
-        <p><a class="creator-link" href="https://github.com/blatzz92/MSM-GAMES" target="_blank">  The MsM games supporting this!</a></p>
-      </div>
-      <div class="settings-row">
-        <p>not: oyunların hepsi alıntıdır bir yerden alınmıştır</p>
+        <h3>Durum</h3>
+        <p id="browser-info"></p>
       </div>
     </div>
   </div>
 
   <div id="player-modal" class="overlay">
     <div class="player-box">
-      <button class="close-btn" type="button" onclick="closeGame()">X KAPAT</button>
+      <div class="player-top">
+        <button type="button" onclick="downloadCurrentGame()">SWF indir</button>
+        <button class="close-btn" type="button" onclick="closeGame()">X KAPAT</button>
+      </div>
       <div id="swf-container"></div>
     </div>
   </div>
@@ -101,185 +107,286 @@
     var githubUser = "blatzz92";
     var githubRepo = "TRi-GAMES-";
     var githubBranch = "main";
+    var gamesFolder = "games";
+    var ruffleScriptUrl = "https://unpkg.com/@ruffle-rs/ruffle";
+
     var gamesData = [];
     var currentPage = 1;
     var itemsPerPage = 10;
     var searchQuery = "";
-    var ruffleActive = false;
-    var fix1Active = false;
+    var playMode = "auto";
+    var downloadMode = false;
+    var ruffleState = "idle";
+    var currentGame = null;
 
-    function getSavedSetting(key) {
-      try { return window.localStorage.getItem(key) == "true"; }
-      catch (e) { return false; }
-    }
+    function byId(id) { return document.getElementById(id); }
+    function hasWasm() { return typeof window.WebAssembly !== "undefined"; }
 
-    function saveSetting(key, enabled) {
+    function hasFlashPlugin() {
       try {
-        if (enabled) { window.localStorage.setItem(key, "true"); }
-        else { window.localStorage.removeItem(key); }
-      } catch (e) { }
+        if (navigator.plugins && navigator.plugins["Shockwave Flash"]) { return true; }
+      } catch (e) {}
+      try {
+        if (window.ActiveXObject) {
+          new ActiveXObject("ShockwaveFlash.ShockwaveFlash");
+          return true;
+        }
+      } catch (e2) {}
+      return false;
     }
 
-    function updateToggle(buttonId, label, enabled) {
-      var button = document.getElementById(buttonId);
-      if (!button) { return; }
-      button.className = enabled ? "toggle active" : "toggle";
-      button.innerHTML = label + (enabled ? ": ACIK" : ": KAPALI");
+    function getSaved(key, fallback) {
+      try {
+        var value = window.localStorage.getItem(key);
+        return value === null ? fallback : value;
+      } catch (e) { return fallback; }
+    }
+
+    function save(key, value) {
+      try { window.localStorage.setItem(key, value); } catch (e) {}
+    }
+
+    function setStatus(message, isError) {
+      var box = byId("status");
+      box.className = isError ? "status error" : "status";
+      box.innerHTML = "";
+      box.appendChild(document.createTextNode(message));
     }
 
     function openSettings() {
-      document.getElementById("settings-modal").style.display = "block";
+      updateSettings();
+      byId("settings-modal").style.display = "block";
     }
 
-    function closeSettings() {
-      document.getElementById("settings-modal").style.display = "none";
+    function closeSettings() { byId("settings-modal").style.display = "none"; }
+
+    function setMode(mode) {
+      playMode = mode;
+      save("tri_play_mode", mode);
+      updateSettings();
     }
 
-    function toggleRuffle() {
-      ruffleActive = !ruffleActive;
-      saveSetting("ruffle_status", ruffleActive);
-      location.reload();
+    function toggleDownloadMode() {
+      downloadMode = !downloadMode;
+      save("tri_download_mode", downloadMode ? "1" : "0");
+      updateSettings();
     }
 
-    function toggleFix1() {
-      fix1Active = !fix1Active;
-      saveSetting("fix1_status", fix1Active);
-      updateToggle("fix1-toggle-btn", "fix1", fix1Active);
+    function updateSettings() {
+      byId("auto-btn").className = playMode === "auto" ? "active" : "";
+      byId("flash-btn").className = playMode === "flash" ? "active" : "";
+      byId("ruffle-btn").className = playMode === "ruffle" ? "active" : "";
+      byId("download-btn").className = downloadMode ? "active" : "";
+      byId("download-btn").innerHTML = downloadMode ? "Açık" : "Kapalı";
+      byId("browser-info").innerHTML = "Flash eklentisi: " + (hasFlashPlugin() ? "bulundu" : "bulunamadı") + "<br>WebAssembly: " + (hasWasm() ? "var" : "yok");
     }
 
     function initLauncher() {
-      ruffleActive = getSavedSetting("ruffle_status");
-      fix1Active = getSavedSetting("fix1_status");
-      updateToggle("ruffle-toggle-btn", "Ruffle", ruffleActive);
-      updateToggle("fix1-toggle-btn", "fix1", fix1Active);
-
-      /* Ruffle yalnızca kullanıcı açtıysa yüklenir; kapalıyken ek indirme/işlem yok. */
-      if (ruffleActive) {
-        window.RufflePlayer = window.RufflePlayer || {};
-        window.RufflePlayer.config = { scale: "exactFit", forceScale: true, letterbox: "off" };
-        var script = document.createElement("script");
-        script.type = "text/javascript";
-        script.src = "https://unpkg.com/@ruffle-rs/ruffle";
-        document.getElementsByTagName("head")[0].appendChild(script);
-      }
+      playMode = getSaved("tri_play_mode", "auto");
+      if (playMode !== "auto" && playMode !== "flash" && playMode !== "ruffle") { playMode = "auto"; }
+      downloadMode = getSaved("tri_download_mode", "0") === "1";
+      updateSettings();
       loadGamesFolder();
     }
 
     function loadGamesFolder() {
-      var apiUrl = "https://api.github.com/repos/" + githubUser + "/" + githubRepo + "/contents/games?ref=" + encodeURIComponent(githubBranch);
+      var apiUrl = "https://api.github.com/repos/" + encodeURIComponent(githubUser) + "/" + encodeURIComponent(githubRepo) + "/contents/" + encodeURIComponent(gamesFolder) + "?ref=" + encodeURIComponent(githubBranch);
       var xhr = new XMLHttpRequest();
+      gamesData = [];
+      currentPage = 1;
+      byId("game-grid").innerHTML = "";
+      byId("pagination").innerHTML = "";
+      setStatus("Games klasörü yükleniyor...", false);
       xhr.open("GET", apiUrl, true);
-      xhr.onreadystatechange = function() {
-        if (xhr.readyState != 4) { return; }
-        if (xhr.status == 200) {
-          try {
-            var files = JSON.parse(xhr.responseText);
-            var i;
-            for (i = 0; i < files.length; i++) {
-              var file = files[i];
-              if (file.type != "file" || !/\.swf$/i.test(file.name)) { continue; }
-              var cleanName = file.name.replace(/\.swf$/i, "").replace(/_/g, " ");
-              cleanName = cleanName.charAt(0).toUpperCase() + cleanName.substring(1);
-              var encodedName = encodeURIComponent(file.name);
-              gamesData.push({
-                name: cleanName,
-                file: "https://raw.githubusercontent.com/" + githubUser + "/" + githubRepo + "/" + encodeURIComponent(githubBranch) + "/games/" + encodedName,
-                download: "https://github.com/" + githubUser + "/" + githubRepo + "/raw/refs/heads/" + encodeURIComponent(githubBranch) + "/games/" + encodedName + "?download=1"
-              });
-            }
-            renderGrid();
-          } catch (e) {
-            showLoadError("Games klasörü okunamadı.");
+      xhr.setRequestHeader("Accept", "application/vnd.github.v3+json");
+      xhr.onreadystatechange = function () {
+        var files, i, file, cleanName;
+        if (xhr.readyState !== 4) { return; }
+        if (xhr.status !== 200) {
+          setStatus("GitHub API hatası: " + xhr.status + ". Depo, klasör adı veya API sınırını kontrol et.", true);
+          return;
+        }
+        try {
+          files = JSON.parse(xhr.responseText);
+          if (!files || typeof files.length === "undefined") { throw new Error("Klasör cevabı geçersiz"); }
+          for (i = 0; i < files.length; i++) {
+            file = files[i];
+            if (file.type !== "file" || !/\.swf$/i.test(file.name)) { continue; }
+            cleanName = file.name.replace(/\.swf$/i, "").replace(/[_-]+/g, " ");
+            cleanName = cleanName.charAt(0).toUpperCase() + cleanName.substring(1);
+            gamesData.push({
+              name: cleanName,
+              file: file.download_url || ("https://raw.githubusercontent.com/" + githubUser + "/" + githubRepo + "/" + githubBranch + "/" + gamesFolder + "/" + encodeURIComponent(file.name)),
+              download: "https://github.com/" + githubUser + "/" + githubRepo + "/raw/refs/heads/" + encodeURIComponent(githubBranch) + "/" + gamesFolder + "/" + encodeURIComponent(file.name) + "?download=1"
+            });
           }
-        } else {
-          showLoadError("Games klasörü bulunamadı veya GitHub API'ye ulaşılamadı. SWF dosyalarını games/ klasörüne ekleyin.");
+          gamesData.sort(function (a, b) {
+            a = a.name.toLowerCase(); b = b.name.toLowerCase();
+            return a < b ? -1 : (a > b ? 1 : 0);
+          });
+          setStatus(gamesData.length + " SWF oyun bulundu.", false);
+          renderGrid();
+        } catch (e) {
+          setStatus("GitHub cevabı okunamadı: " + e.message, true);
         }
       };
+      xhr.onerror = function () { setStatus("GitHub API bağlantısı kurulamadı.", true); };
       xhr.send(null);
     }
 
-    function showLoadError(message) {
-      document.getElementById("game-grid").innerHTML = "<p style='padding:20px;color:#888'>" + message + "</p>";
-      document.getElementById("pagination").innerHTML = "";
-    }
-
     function getFilteredGames() {
-      var filtered = [];
-      var query = searchQuery.toLowerCase();
-      var i;
+      var filtered = [], query = searchQuery.toLowerCase(), i;
       for (i = 0; i < gamesData.length; i++) {
-        if (gamesData[i].name.toLowerCase().indexOf(query) != -1) { filtered.push(gamesData[i]); }
+        if (gamesData[i].name.toLowerCase().indexOf(query) !== -1) { filtered.push(gamesData[i]); }
       }
       return filtered;
     }
 
     function renderGrid() {
       var filtered = getFilteredGames();
-      var grid = document.getElementById("game-grid");
+      var grid = byId("game-grid");
       var startIndex = (currentPage - 1) * itemsPerPage;
       var endIndex = startIndex + itemsPerPage;
-      var i;
+      var i, card, title;
       grid.innerHTML = "";
-      if (filtered.length == 0) {
-        grid.innerHTML = "<p style='padding:20px;color:#888'>Games klasöründe SWF oyun bulunamadı.</p>";
+      if (!filtered.length) {
+        grid.innerHTML = "<p style='padding:20px;color:#888'>Eşleşen SWF oyun bulunamadı.</p>";
       } else {
         for (i = startIndex; i < endIndex && i < filtered.length; i++) {
-          var card = document.createElement("div");
-          var title = document.createElement("div");
+          card = document.createElement("div");
+          title = document.createElement("div");
           card.className = "game-card";
           title.className = "game-title";
           title.appendChild(document.createTextNode(filtered[i].name));
           card.appendChild(title);
-          card.onclick = (function(game) {
-            return function() { playGame(game); };
-          })(filtered[i]);
+          card.onclick = makeGameHandler(filtered[i]);
           grid.appendChild(card);
         }
       }
       renderPagination(filtered.length);
     }
 
+    function makeGameHandler(game) { return function () { playGame(game); }; }
+
     function renderPagination(totalItems) {
       var totalPages = Math.ceil(totalItems / itemsPerPage);
-      var container = document.getElementById("pagination");
-      var i;
+      var container = byId("pagination");
+      var i, button;
       container.innerHTML = "";
       for (i = 1; i <= totalPages; i++) {
-        var button = document.createElement("button");
-        button.className = "page-btn" + (i == currentPage ? " active" : "");
+        button = document.createElement("button");
+        button.className = "page-btn" + (i === currentPage ? " active" : "");
         button.appendChild(document.createTextNode(i));
-        button.onclick = (function(pageNumber) {
-          return function() { currentPage = pageNumber; renderGrid(); };
-        })(i);
+        button.onclick = makePageHandler(i);
         container.appendChild(button);
       }
     }
 
+    function makePageHandler(page) { return function () { currentPage = page; renderGrid(); }; }
+
     function onSearch() {
-      searchQuery = document.getElementById("search-input").value;
+      searchQuery = byId("search-input").value || "";
       currentPage = 1;
       renderGrid();
     }
 
     function playGame(game) {
-      if (fix1Active) {
-        window.location.href = game.download;
+      currentGame = game;
+      if (downloadMode) { downloadCurrentGame(); return; }
+      byId("player-modal").style.display = "block";
+      byId("swf-container").innerHTML = "<div class='player-message'>Oyun hazırlanıyor...</div>";
+
+      if (playMode === "flash") { loadNativeFlash(game); return; }
+      if (playMode === "ruffle") { loadRuffle(game); return; }
+      if (hasFlashPlugin()) { loadNativeFlash(game); return; }
+      if (hasWasm()) { loadRuffle(game); return; }
+      showPlayerError("Bu tarayıcıda Flash eklentisi ve WebAssembly bulunamadı. Chrome 49 kullanıyorsan Flash eklentisini etkinleştir veya SWF indir seçeneğini kullan.");
+    }
+
+    function loadNativeFlash(game) {
+      if (!hasFlashPlugin()) {
+        showPlayerError("Eski Flash modu seçildi fakat Flash eklentisi bulunamadı.");
         return;
       }
-      var container = document.getElementById("swf-container");
-      var objectHtml;
-      if (ruffleActive) {
-        objectHtml = '<object data="' + game.file + '" type="application/x-shockwave-flash" width="100%" height="100%"><embed src="' + game.file + '" type="application/x-shockwave-flash" width="100%" height="100%"></embed></object>';
-      } else {
-        objectHtml = '<object type="application/x-shockwave-flash" width="100%" height="100%"><param name="movie" value="' + game.file + '"><param name="scale" value="exactfit"><param name="allowFullScreen" value="true"><embed src="' + game.file + '" type="application/x-shockwave-flash" width="100%" height="100%" scale="exactfit" allowfullscreen="true"></embed></object>';
+      var url = escapeHtml(game.file);
+      byId("swf-container").innerHTML =
+        '<object data="' + url + '" type="application/x-shockwave-flash" width="100%" height="100%">' +
+        '<param name="movie" value="' + url + '">' +
+        '<param name="allowFullScreen" value="true">' +
+        '<param name="allowScriptAccess" value="never">' +
+        '<param name="scale" value="exactfit">' +
+        '<param name="quality" value="high">' +
+        '<embed src="' + url + '" type="application/x-shockwave-flash" width="100%" height="100%" allowfullscreen="true" allowscriptaccess="never" scale="exactfit" quality="high"></embed>' +
+        '</object>';
+    }
+
+    function loadRuffle(game) {
+      if (!hasWasm()) {
+        showPlayerError("Ruffle bu tarayıcıda açılamıyor: WebAssembly bulunamadı.");
+        return;
       }
-      container.innerHTML = objectHtml;
-      document.getElementById("player-modal").style.display = "block";
+      ensureRuffle(function (error) {
+        var newest, player, result;
+        if (error) { showPlayerError(error); return; }
+        try {
+          newest = window.RufflePlayer.newest();
+          player = newest.createPlayer();
+          player.style.width = "100%";
+          player.style.height = "100%";
+          byId("swf-container").innerHTML = "";
+          byId("swf-container").appendChild(player);
+          result = player.ruffle().load({ url: game.file, autoplay: "on", scale: "exactFit", letterbox: "off" });
+          if (result && typeof result.catch === "function") {
+            result.catch(function (e) { showPlayerError("Ruffle SWF'yi açamadı: " + e); });
+          }
+        } catch (e) { showPlayerError("Ruffle başlatılamadı: " + e.message); }
+      });
+    }
+
+    function ensureRuffle(callback) {
+      var script;
+      if (window.RufflePlayer && typeof window.RufflePlayer.newest === "function") { callback(null); return; }
+      if (ruffleState === "loading") {
+        window.setTimeout(function () { ensureRuffle(callback); }, 200);
+        return;
+      }
+      if (ruffleState === "failed") { callback("Ruffle dosyası daha önce yüklenemedi."); return; }
+      ruffleState = "loading";
+      window.RufflePlayer = window.RufflePlayer || {};
+      window.RufflePlayer.config = { autoplay: "on", scale: "exactFit", forceScale: true, letterbox: "off" };
+      script = document.createElement("script");
+      script.type = "text/javascript";
+      script.src = ruffleScriptUrl;
+      script.onload = function () {
+        ruffleState = "ready";
+        if (window.RufflePlayer && typeof window.RufflePlayer.newest === "function") { callback(null); }
+        else { callback("Ruffle yüklendi fakat API hazır değil."); }
+      };
+      script.onerror = function () { ruffleState = "failed"; callback("Ruffle scripti indirilemedi."); };
+      document.getElementsByTagName("head")[0].appendChild(script);
+    }
+
+    function showPlayerError(message) {
+      var box = byId("swf-container");
+      box.innerHTML = "";
+      var div = document.createElement("div");
+      div.className = "player-message error";
+      div.appendChild(document.createTextNode(message));
+      box.appendChild(div);
+    }
+
+    function escapeHtml(value) {
+      return String(value).replace(/&/g, "&amp;").replace(/\"/g, "&quot;").replace(/</g, "&lt;").replace(/>/g, "&gt;");
+    }
+
+    function downloadCurrentGame() {
+      if (currentGame) { window.location.href = currentGame.download; }
     }
 
     function closeGame() {
-      document.getElementById("swf-container").innerHTML = "";
-      document.getElementById("player-modal").style.display = "none";
+      byId("swf-container").innerHTML = "";
+      byId("player-modal").style.display = "none";
+      currentGame = null;
     }
 
     window.onload = initLauncher;
