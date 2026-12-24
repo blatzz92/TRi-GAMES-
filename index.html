@@ -42,6 +42,7 @@
     #swf-container object, #swf-container embed, #swf-container ruffle-player { display: block; width: 100%; height: 100%; }
     .player-message { padding: 70px 20px 20px; color: #ddd; text-align: center; line-height: 1.6; }
     .player-message.error { color: #ff8a8a; }
+    .note-box { margin-top: 8px; padding: 8px; border: 1px solid #333; background: #111; color: #ddd; max-height: 140px; overflow: auto; white-space: pre-wrap; word-wrap: break-word; font: 12px Consolas, "Courier New", monospace; }
     @media screen and (max-width: 600px) {
       body { padding: 8px; }
       h1, .header-right { float: none; }
@@ -87,6 +88,11 @@
         <p>Açıksa karta basınca oyun çalıştırılmak yerine SWF dosyası indirilir.</p>
       </div>
       <div class="settings-row">
+        <h3>Data</h3>
+        <button type="button" onclick="downloadFp32()">Fp32.zip indir</button>
+        <div id="note-content" class="note-box">Not.txt yükleniyor...</div>
+      </div>
+      <div class="settings-row">
         <h3>Durum</h3>
         <p id="browser-info"></p>
       </div>
@@ -108,6 +114,7 @@
     var githubRepo = "TRi-GAMES-";
     var githubBranch = "main";
     var gamesFolder = "games";
+    var dataFolder = "data";
     var ruffleScriptUrl = "https://unpkg.com/@ruffle-rs/ruffle";
 
     var gamesData = [];
@@ -118,6 +125,7 @@
     var downloadMode = false;
     var ruffleState = "idle";
     var currentGame = null;
+    var noteLoaded = false;
 
     function byId(id) { return document.getElementById(id); }
     function hasWasm() { return typeof window.WebAssembly !== "undefined"; }
@@ -156,9 +164,39 @@
     function openSettings() {
       updateSettings();
       byId("settings-modal").style.display = "block";
+      if (!noteLoaded) { loadNoteFile(); }
     }
 
     function closeSettings() { byId("settings-modal").style.display = "none"; }
+
+    function downloadFp32() {
+      var url = "https://raw.githubusercontent.com/" + encodeURIComponent(githubUser) + "/" + encodeURIComponent(githubRepo) + "/" + encodeURIComponent(githubBranch) + "/" + encodeURIComponent(dataFolder) + "/Fp32.zip";
+      window.location.href = url;
+    }
+
+    function loadNoteFile() {
+      var url = "https://raw.githubusercontent.com/" + encodeURIComponent(githubUser) + "/" + encodeURIComponent(githubRepo) + "/" + encodeURIComponent(githubBranch) + "/" + encodeURIComponent(dataFolder) + "/Not.txt";
+      var xhr = new XMLHttpRequest();
+      var box = byId("note-content");
+      box.innerHTML = "";
+      box.appendChild(document.createTextNode("Not.txt yükleniyor..."));
+      xhr.open("GET", url, true);
+      xhr.onreadystatechange = function () {
+        if (xhr.readyState !== 4) { return; }
+        box.innerHTML = "";
+        if (xhr.status === 200) {
+          noteLoaded = true;
+          box.appendChild(document.createTextNode(xhr.responseText));
+        } else {
+          box.appendChild(document.createTextNode("Not.txt yüklenemedi (" + xhr.status + ")."));
+        }
+      };
+      xhr.onerror = function () {
+        box.innerHTML = "";
+        box.appendChild(document.createTextNode("Not.txt bağlantısı kurulamadı."));
+      };
+      xhr.send(null);
+    }
 
     function setMode(mode) {
       playMode = mode;
