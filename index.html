@@ -4,7 +4,7 @@
   <meta charset="utf-8">
   <meta http-equiv="X-UA-Compatible" content="IE=edge">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>Tri-Games</title>
+  <title>MsM Games</title>
   <style type="text/css">
     html, body { min-height: 100%; }
     body { margin: 0; padding: 12px; background: #121212; color: #e0e0e0; font: 13px Tahoma, Arial, sans-serif; }
@@ -54,7 +54,7 @@
 <body>
   <div id="main-content">
     <header>
-      <h1>Tri-Games</h1>
+      <h1>MsM Games</h1>
       <div class="header-right">
         <button type="button" onclick="openSettings()">Ayarlar</button>
         <span class="version-tag">Build 121</span>
@@ -216,7 +216,7 @@
       byId("ruffle-btn").className = playMode === "ruffle" ? "active" : "";
       byId("download-btn").className = downloadMode ? "active" : "";
       byId("download-btn").innerHTML = downloadMode ? "Açık" : "Kapalı";
-      byId("browser-info").innerHTML = "Flash eklentisi: " + (hasFlashPlugin() ? "bulundu" : "bulunamadı") + "<br>WebAssembly: " + (hasWasm() ? "var" : "yok");
+      byId("browser-info").innerHTML = "Motor durumu: TRİ-ENGİNE<br>Flash eklentisi: " + (hasFlashPlugin() ? "bulundu" : "bulunamadı") + "<br>WebAssembly: " + (hasWasm() ? "var" : "yok");
     }
 
     function initLauncher() {
